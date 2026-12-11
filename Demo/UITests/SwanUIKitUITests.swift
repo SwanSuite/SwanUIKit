@@ -93,6 +93,27 @@ final class SwanUIKitUITests: XCTestCase {
     }
 
     @MainActor
+    func testShadowAppearanceCanBeChangedOnTheShowcase() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let shadows = app.staticTexts["Adaptive Shadows"]
+        XCTAssertTrue(shadows.waitForExistence(timeout: 5))
+        shadows.tap()
+
+        let appearance = app.segmentedControls["Shadow appearance"]
+        XCTAssertTrue(appearance.waitForExistence(timeout: 5))
+        XCTAssertTrue(appearance.buttons["Window"].isSelected)
+
+        for title in ["Dark", "Light", "Window"] {
+            let option = appearance.buttons[title]
+            option.tap()
+            XCTAssertTrue(option.isSelected)
+            XCTAssertTrue(app.navigationBars["Adaptive Shadows"].exists)
+        }
+    }
+
+    @MainActor
     func testAlertConfirmationAndActionSheetReset() {
         let app = XCUIApplication()
         app.launch()

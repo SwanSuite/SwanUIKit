@@ -12,6 +12,44 @@ import SwanUIKit
 @MainActor
 struct ViewShadowTests {
     @Test
+    func interfaceStyleUpdatesTheEntireShadowConfiguration() {
+        guard #available(iOS 17.0, tvOS 17.0, *) else { return }
+
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
+        let view = UIView(frame: window.bounds)
+        window.addSubview(view)
+        window.isHidden = false
+        view.traitOverrides.userInterfaceStyle = .light
+        view.updateTraitsIfNeeded()
+
+        var supersededProviderCalls = 0
+        view.shadow(resolving: { _ in
+            supersededProviderCalls += 1
+            return .init()
+        })
+        view.shadow(resolving: { traits in
+            if traits.userInterfaceStyle == .dark {
+                return .init(radius: 12, color: { _ in .white }, opacity: 0.25, offset: .zero)
+            }
+            return .init(radius: 8, color: { _ in .black }, opacity: 0.5, offset: CGSize(width: 0, height: 4))
+        })
+        let layer = view.shadowLayer
+        #expect(layer.shadowRadius == 8)
+        #expect(layer.shadowOpacity == 0.5)
+        #expect(layer.shadowOffset == CGSize(width: 0, height: 4))
+        #expect(layer.shadowColor == UIColor.black.cgColor)
+
+        view.traitOverrides.userInterfaceStyle = .dark
+        view.updateTraitsIfNeeded()
+
+        #expect(layer.shadowRadius == 12)
+        #expect(layer.shadowOpacity == 0.25)
+        #expect(layer.shadowOffset == .zero)
+        #expect(layer.shadowColor == UIColor.white.cgColor)
+        #expect(supersededProviderCalls == 1)
+    }
+
+    @Test
     func movingAViewBetweenParentsPreservesItsShadow() {
         guard #available(iOS 17.0, tvOS 17.0, *) else { return }
 

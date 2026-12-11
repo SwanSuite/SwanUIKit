@@ -40,7 +40,7 @@ public extension UIView {
         ///   - radius: The geometric blur radius applied to the shadow layer filter bounds. Defaults to `10`.
         ///   - color: A dynamic closure returning a `UIColor` based on the active `UITraitCollection`.
         ///            Defaults to matching `.label` (black in light mode, white in dark mode).
-        ///   - opacity: The layer alpha opacity level context. Defaults to `1`.
+        ///   - opacity: The layer alpha opacity level context. Defaults to `0.25`.
         ///   - offset: The linear position displacement vector. Defaults to `.zero`.
         public init(
             radius: Float = 10,
@@ -69,7 +69,7 @@ public extension UIView {
     /// - Parameters:
     ///   - radius: The blur filter radius. Defaults to 10.
     ///   - color: A dynamic color provider closure that adapts to trait changes.
-    ///   - opacity: The layer alpha opacity level context. Defaults to 1.
+    ///   - opacity: The layer alpha opacity level context. Defaults to 0.25.
     ///   - offset: The linear position displacement vector. Defaults to `.zero`.
     /// - Returns: The receiver instance self reference to enable comfortable method chaining loops.
     @discardableResult
@@ -79,23 +79,7 @@ public extension UIView {
         opacity: Float = 0.25,
         offset: CGSize = .zero
     ) -> Self {
-
-        Self.layoutSubviews_shadowLayout_swizzling
-        Self.removeFromSuperview_shadowLayout_swizzling
-
-        let shadowLayer = shadowLayer
-        shadowLayer.shadowRadius = CGFloat(radius)
-        shadowLayer.shadowOpacity = opacity
-        shadowLayer.shadowOffset = offset
-        shadowLayer.masksToBounds = false
-
-        shadowLayer.shadowColor = color(self.traitCollection).cgColor
-
-        self.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: Self, _) in
-            shadowLayer.shadowColor = color(view.traitCollection).cgColor
-        }
-
-        return self
+        shadow(Shadow(radius: radius, color: color, opacity: opacity, offset: offset))
     }
 
     /// Configures and applies a pre-defined dynamic ``Shadow`` model structure profile onto the receiver view framework.
@@ -104,12 +88,27 @@ public extension UIView {
     /// - Returns: The receiver instance self reference to support method chaining layout pipelines.
     @discardableResult
     func shadow(_ shadow: Shadow) -> Self {
-        self.shadow(
-            radius: shadow.radius,
-            color: shadow.colorProvider,
-            opacity: shadow.opacity,
-            offset: shadow.offset
-        )
+        self.shadow(resolving: { _ in shadow })
+    }
+
+    /// Applies a shadow configuration for the current traits and resolves it again when the interface style changes.
+    /// Calling this method again replaces the previous configuration.
+    @discardableResult
+    func shadow(resolving provider: @escaping @MainActor (UITraitCollection) -> Shadow) -> Self {
+        Self.layoutSubviews_shadowLayout_swizzling
+        Self.removeFromSuperview_shadowLayout_swizzling
+
+        let key = AssociatedKeys.shadowTraitRegistrationKey
+        if let registration = objc_getAssociatedObject(self, key) as? UITraitChangeRegistration {
+            unregisterForTraitChanges(registration)
+        }
+
+        applyShadow(resolving: provider)
+        let registration = registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: Self, _) in
+            view.applyShadow(resolving: provider)
+        }
+        objc_setAssociatedObject(self, key, registration, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        return self
     }
 
     var shadowLayer: CAShapeLayer { getShadowLayer() }
@@ -121,6 +120,18 @@ public extension UIView {
 private extension UIView {
     struct AssociatedKeys {
         nonisolated(unsafe) static let shadowLayerRuntimeKey = malloc(1)!
+        nonisolated(unsafe) static let shadowTraitRegistrationKey = malloc(1)!
+    }
+
+    func applyShadow(resolving provider: @MainActor (UITraitCollection) -> Shadow) {
+        let traits = traitCollection
+        let configuration = provider(traits)
+        let layer = shadowLayer
+        layer.shadowRadius = CGFloat(configuration.radius)
+        layer.shadowOpacity = configuration.opacity
+        layer.shadowOffset = configuration.offset
+        layer.masksToBounds = false
+        layer.shadowColor = configuration.colorProvider(traits).resolvedColor(with: traits).cgColor
     }
 
     func getShadowLayer() -> CAShapeLayer {

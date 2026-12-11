@@ -19,12 +19,12 @@ final class ShadowShowcaseViewController: UIViewController {
 
     private let responsiveCard = ShadowShowcaseCard()
         .backgroundColor(.systemBackground)
-        .shadow(
-            radius: 8,
-            color: { $0.userInterfaceStyle == .dark ? .white : .black },
-            opacity: 0.5,
-            offset: CGSize(width: 0, height: 4)
-        )
+        .shadow(resolving: { traits in
+            if traits.userInterfaceStyle == .dark {
+                return .init(radius: 12, color: { _ in .white }, opacity: 0.4, offset: .zero)
+            }
+            return .init(radius: 8, color: { _ in .black }, opacity: 0.5, offset: CGSize(width: 0, height: 4))
+        })
 
     private let neonCard = ShadowShowcaseCard()
         .backgroundColor(.systemBlue.withAlphaComponent(0.5))
@@ -55,16 +55,34 @@ final class ShadowShowcaseViewController: UIViewController {
 
     private func setupLayout() {
         addDescription(to: plainCard, text: "Card: Base Frame\n(No Shadow Layer)")
-        addDescription(to: responsiveCard, text: "Card: Responsive Shadow\n(Black in Light / White in Dark)")
+        addDescription(to: responsiveCard, text: "Light: shadow below\nDark: centered glow")
         addDescription(to: neonCard, text: "Card: Immersive Shadow\n(System Blue Glow)")
 
-        view.addSubview(stack)
+        let appearance = UISegmentedControl(items: ["Window", "Light", "Dark"])
+        appearance.accessibilityLabel = "Shadow appearance"
+        appearance.selectedSegmentIndex = 0
+        appearance.addAction(UIAction { [weak appearance, weak self] _ in
+            guard let appearance else { return }
+            self?.overrideUserInterfaceStyle = [.unspecified, .light, .dark][appearance.selectedSegmentIndex]
+        }, for: .valueChanged)
 
+        let content = UIStackView(arrangedSubviews: [appearance, stack]).autolayout()
+            .axis(.vertical)
+            .spacing(32)
+        let scrollView = UIScrollView().autolayout()
+        view.addSubview(scrollView)
+        scrollView.addSubview(content)
+
+        let safeArea = view.safeAreaLayoutGuide
         [
-            stack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            stack.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 32),
-            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -32),
+            scrollView.topAnchor.constraint(equalTo: safeArea.topAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: safeArea.bottomAnchor),
+            content.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 24),
+            content.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 32),
+            content.trailingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -32),
+            content.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -24),
             stack.heightAnchor.constraint(equalToConstant: 420)
         ].activate()
     }
