@@ -65,6 +65,34 @@ final class SwanUIKitUITests: XCTestCase {
     }
 
     @MainActor
+    func testSelectedTransitionSurvivesTabTapsAndEdgeSwipes() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let controls = app.tabBars.buttons["Controls"]
+        let images = app.tabBars.buttons["Images"]
+        XCTAssertTrue(controls.waitForExistence(timeout: 5))
+        controls.tap()
+
+        let transitions = app.buttons["Tab transition"]
+        XCTAssertTrue(transitions.waitForExistence(timeout: 5))
+        XCTAssertEqual(transitions.value as? String, "Slide")
+
+        for title in ["Cover", "Remove", "Parallax", "Slide & Fade"] {
+            transitions.tap()
+            app.buttons[title].tap()
+            XCTAssertEqual(transitions.value as? String, title)
+
+            dragFromEdge(in: app, fromRight: false)
+            XCTAssertTrue(images.isSelected)
+
+            controls.tap()
+            XCTAssertTrue(transitions.waitForExistence(timeout: 5))
+            XCTAssertEqual(transitions.value as? String, title)
+        }
+    }
+
+    @MainActor
     func testAlertConfirmationAndActionSheetReset() {
         let app = XCUIApplication()
         app.launch()

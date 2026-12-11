@@ -10,6 +10,7 @@ import SwanUIKit
 import UIKit
 
 final class ControlsViewController: UIViewController {
+    private let transition: DemoTabTransition
     private let spinner = UIActivityIndicatorView(style: .medium)
         .color(.systemIndigo)
         .hidesWhenStopped(true)
@@ -17,6 +18,16 @@ final class ControlsViewController: UIViewController {
         .progressTintColor(.systemIndigo)
         .trackTintColor(.systemGray5)
     private let activity = UISwitch().onTintColor(.systemIndigo)
+
+    init(transition: DemoTabTransition) {
+        self.transition = transition
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -31,6 +42,30 @@ final class ControlsViewController: UIViewController {
                 .unspecified, .light, .dark
             ][appearance.selectedSegmentIndex]
         }, for: .valueChanged)
+
+        let transitionControl = UIButton(configuration: .tinted())
+        transitionControl.accessibilityLabel = "Tab transition"
+        transitionControl.accessibilityValue = transition.style.title
+        transitionControl.showsMenuAsPrimaryAction = true
+        transitionControl.changesSelectionAsPrimaryAction = true
+        transitionControl.menu = UIMenu(options: .singleSelection, children: DemoTabTransition.Style.allCases.map { style in
+            UIAction(title: style.title, state: style == transition.style ? .on : .off) { [weak transition, weak transitionControl] _ in
+                transition?.style = style
+                transitionControl?.accessibilityValue = style.title
+            }
+        })
+
+        let transitionSettings = UIStackView()
+            .arrangedSubviews([
+                UILabel().text("Tab transition"),
+                transitionControl,
+                UILabel().text("Tap a tab or swipe in from the screen edge to try it.")
+                    .textColor(.secondaryLabel)
+                    .font(.preferredFont(forTextStyle: .footnote))
+                    .numberOfLines(0)
+            ])
+            .axis(.vertical)
+            .spacing(8)
 
         activity.accessibilityLabel = "Show activity"
         activity.addAction(UIAction { [weak self] _ in
@@ -55,16 +90,23 @@ final class ControlsViewController: UIViewController {
             .alignment(.center)
             .spacing(12)
         let stack = UIStackView().autolayout()
-            .arrangedSubviews([UILabel().text("Appearance"), appearance, activityRow, progress, advance])
+            .arrangedSubviews([UILabel().text("Appearance"), appearance, transitionSettings, activityRow, progress, advance])
             .axis(.vertical)
             .spacing(20)
-        view.addSubview(stack)
+        let scrollView = UIScrollView().autolayout()
+        view.addSubview(scrollView)
+        scrollView.addSubview(stack)
 
         let guide = view.safeAreaLayoutGuide
         [
-            stack.topAnchor.constraint(equalTo: guide.topAnchor, constant: 24),
-            stack.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 24),
-            stack.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -24)
+            scrollView.topAnchor.constraint(equalTo: guide.topAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: guide.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: guide.trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: guide.bottomAnchor),
+            stack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 24),
+            stack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -24),
+            stack.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 24),
+            stack.trailingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -24)
         ].activate()
     }
 }
