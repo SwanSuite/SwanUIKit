@@ -33,20 +33,11 @@ public extension UIImage.Pixel {
         cache.totalCostLimit = totalCostLimit
     }
 
-    /// Generates a solid 1x1 pixel image filled with the specified color dynamically in memory.
-    ///
-    /// This method leverages the modern thread-safe `UIGraphicsImageRenderer` layout engine,
-    /// caching generated pixels seamlessly to optimize global interface rendering passes.
-    ///
-    /// ### Example Usage:
-    /// ```swift
-    /// let redLine = UIImage.Pixel.makeImage(.red)
-    /// ```
-    ///
-    /// - Parameter color: The target `UIColor` instance used to fill the pixel canvas.
-    /// - Returns: A cached or newly rendered 1x1 `UIImage` object configuration.
-    static func makeImage(_ color: UIColor) -> UIImage {
-        if let cached = cache[color] {
+    /// Returns a solid 1×1 point image filled with the color resolved for `traits`.
+    /// Pass a view's `traitCollection` to match its appearance. Images are cached by resolved color.
+    static func makeImage(_ color: UIColor, traits: UITraitCollection = .current) -> UIImage {
+        let resolvedColor = color.resolvedColor(with: traits)
+        if let cached = cache[resolvedColor] {
             return cached
         }
 
@@ -56,11 +47,11 @@ public extension UIImage.Pixel {
         let renderer = UIGraphicsImageRenderer(size: size)
         let image = renderer.image { rendererContext in
             let context = rendererContext.cgContext
-            context.setFillColor(color.cgColor)
+            context.setFillColor(resolvedColor.cgColor)
             context.fill(rect)
         }
 
-        cache[color] = image
+        cache[resolvedColor] = image
         return image
     }
 }
