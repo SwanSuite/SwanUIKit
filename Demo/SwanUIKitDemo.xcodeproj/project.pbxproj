@@ -12,8 +12,10 @@
 		12C1D821E15A86F14B6B454B /* AlertShowcaseViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 461587714A117C2CA6EA83AE /* AlertShowcaseViewController.swift */; };
 		3221F6001221C17819091297 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92DA421DFF8392FCE3C482C0 /* AppDelegate.swift */; };
 		34D002CDAF188F1CFC57B76C /* SwanUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6C75C20E2ED5FB2BC0FEC383 /* SwanUIKit */; };
+		4260742971770A148572CCF9 /* DemoTestConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E7FFE0FA686B3E921CD3997 /* DemoTestConfiguration.swift */; };
 		465F22F350B6447F5605C70F /* ControlsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DA00C2EF9D498FD46C21541 /* ControlsViewController.swift */; };
 		522C371E23F8BB2AF4E46B8C /* FeatureListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A235950DE35D8788638D76F2 /* FeatureListViewController.swift */; };
+		79D817F543B82B1E4F8CA294 /* DemoAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 774EA48D0784A24613A40B20 /* DemoAppearance.swift */; };
 		84D2FA2353835AD8EFE03BB9 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 750844999A21E25570F9BD83 /* Components.swift */; };
 		A3AEAEC9C098A21C697E449D /* ShadowShowcaseViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B45A3F7E9AAD731372B4A72F /* ShadowShowcaseViewController.swift */; };
 		A96E4F2958B8BB23C9A7F57B /* ImageShowcaseViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4819780FC502FD75F4462E42 /* ImageShowcaseViewController.swift */; };
@@ -31,11 +33,13 @@
 
 /* Begin PBXFileReference section */
 		11697656B9D295FC1B60C80F /* PaddingShowcaseViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaddingShowcaseViewController.swift; sourceTree = "<group>"; };
+		2E7FFE0FA686B3E921CD3997 /* DemoTestConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoTestConfiguration.swift; sourceTree = "<group>"; };
 		3DA00C2EF9D498FD46C21541 /* ControlsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlsViewController.swift; sourceTree = "<group>"; };
 		461587714A117C2CA6EA83AE /* AlertShowcaseViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertShowcaseViewController.swift; sourceTree = "<group>"; };
 		4819780FC502FD75F4462E42 /* ImageShowcaseViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageShowcaseViewController.swift; sourceTree = "<group>"; };
 		512A49B2153B0D8B6B5D9814 /* SwanUIKitDemoUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SwanUIKitDemoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		750844999A21E25570F9BD83 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		774EA48D0784A24613A40B20 /* DemoAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoAppearance.swift; sourceTree = "<group>"; };
 		77B543CF73A476E3B26CBECE /* SwanUIKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SwanUIKit; path = ..; sourceTree = SOURCE_ROOT; };
 		792413B176D1705258039503 /* SwanUIKitDemo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SwanUIKitDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		92DA421DFF8392FCE3C482C0 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -73,6 +77,8 @@
 				92DA421DFF8392FCE3C482C0 /* AppDelegate.swift */,
 				750844999A21E25570F9BD83 /* Components.swift */,
 				3DA00C2EF9D498FD46C21541 /* ControlsViewController.swift */,
+				774EA48D0784A24613A40B20 /* DemoAppearance.swift */,
+				2E7FFE0FA686B3E921CD3997 /* DemoTestConfiguration.swift */,
 				A235950DE35D8788638D76F2 /* FeatureListViewController.swift */,
 				4819780FC502FD75F4462E42 /* ImageShowcaseViewController.swift */,
 				11697656B9D295FC1B60C80F /* PaddingShowcaseViewController.swift */,
@@ -192,6 +198,8 @@
 				3221F6001221C17819091297 /* AppDelegate.swift in Sources */,
 				84D2FA2353835AD8EFE03BB9 /* Components.swift in Sources */,
 				465F22F350B6447F5605C70F /* ControlsViewController.swift in Sources */,
+				79D817F543B82B1E4F8CA294 /* DemoAppearance.swift in Sources */,
+				4260742971770A148572CCF9 /* DemoTestConfiguration.swift in Sources */,
 				522C371E23F8BB2AF4E46B8C /* FeatureListViewController.swift in Sources */,
 				A96E4F2958B8BB23C9A7F57B /* ImageShowcaseViewController.swift in Sources */,
 				01DE8659D9778433F8F8A6B5 /* PaddingShowcaseViewController.swift in Sources */,
