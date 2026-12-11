@@ -29,7 +29,7 @@ import UIKit
 /// @MainActor
 /// final class AppWorkspaceContainer: TabBarController {
 ///     override func viewDidLoad() {
-///         super.init(tabBarDelegate: .moveSlideTransition) // Uses default bidirectional slide
+///         super.viewDidLoad()
 ///
 ///         let home = UINavigationController(rootViewController: HomeViewController())
 ///         home.tabBarItem = UITabBarItem(title: "Home", image: UIImage(systemName: "house"), tag: 0)
@@ -49,8 +49,8 @@ open class TabBarController: UITabBarController {
 
     /// Initializes a newly allocated tab bar container configured with specialized transition animators.
     ///
-    /// - Parameter tabBarDelegate: The structural animator delegate determining the kinematic movement profile. Defaults to `.moveSlideTransition`.
-    public init(tabBarDelegate: TabBarDelegate = .moveSlideTransition) {
+    /// - Parameter tabBarDelegate: The transition delegate. By default, each controller creates its own delegate with `.moveSlideTransition()`.
+    public init(tabBarDelegate: TabBarDelegate = .moveSlideTransition()) {
         self.tabBarDelegate = tabBarDelegate
         super.init(nibName: nil, bundle: nil)
         self.delegate = tabBarDelegate

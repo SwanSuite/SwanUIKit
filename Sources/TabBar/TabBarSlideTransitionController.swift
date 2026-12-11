@@ -15,19 +15,19 @@ public typealias TabBarDelegate = TabBarTransitionControllerDelegate
 public extension TabBarDelegate {
 
     /// A slide transition where the outgoing view controller is removed smoothly to the margins, revealing the incoming view.
-    static let removeSlideTransition = TabBarTransitionControllerDelegate(
-        slide: .init(.removeToRight), .init(.removeToLeft)
-    )
+    static func removeSlideTransition() -> TabBarDelegate {
+        TabBarTransitionControllerDelegate(slide: .init(.removeToRight), .init(.removeToLeft))
+    }
 
     /// A bidirectional cinematic slide transition where view controllers slide parallel to each other simulating page navigation.
-    static let moveSlideTransition = TabBarTransitionControllerDelegate(
-        slide: .init(.fromLeftToRight), .init(.fromRightToLeft)
-    )
+    static func moveSlideTransition() -> TabBarDelegate {
+        TabBarTransitionControllerDelegate(slide: .init(.fromLeftToRight), .init(.fromRightToLeft))
+    }
 
     /// A stacking slide transition where the incoming view controller slides on top of the current layout boundary.
-    static let coverSlideTransition = TabBarTransitionControllerDelegate(
-        slide: .init(.coverFromLeft), .init(.coverFromRight)
-    )
+    static func coverSlideTransition() -> TabBarDelegate {
+        TabBarTransitionControllerDelegate(slide: .init(.coverFromLeft), .init(.coverFromRight))
+    }
 }
 
 @MainActor
