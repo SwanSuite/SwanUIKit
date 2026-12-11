@@ -28,6 +28,11 @@ public extension TabBarDelegate {
     static func coverSlideTransition() -> TabBarDelegate {
         TabBarTransitionControllerDelegate(slide: .init(.coverFromLeft), .init(.coverFromRight))
     }
+
+    /// Slides the incoming tab by one viewport width and the outgoing tab by a quarter of that width.
+    static func parallaxTransition() -> TabBarDelegate {
+        TabBarTransitionControllerDelegate(slide: .init(.parallaxFromLeft), .init(.parallaxFromRight))
+    }
 }
 
 @MainActor
@@ -100,6 +105,8 @@ public class TabBarSlideTransitioning: NSObject {
         case fromLeftToRight
         case coverFromLeft
         case coverFromRight
+        case parallaxFromLeft
+        case parallaxFromRight
     }
 
     private let style: Style
@@ -138,6 +145,8 @@ extension TabBarSlideTransitioning: UIViewControllerAnimatedTransitioning {
             return
         }
 
+        let outgoingFrame = fromVC.view.frame
+        let incomingFrame = toVC.view.frame
         let targetFrame = transitionContext.initialFrame(for: fromVC)
         var lFrame = targetFrame
         lFrame.origin.x -= targetFrame.width
@@ -147,14 +156,14 @@ extension TabBarSlideTransitioning: UIViewControllerAnimatedTransitioning {
         switch style {
         case .removeToLeft, .removeToRight:
             toVC.view.frame = targetFrame
-        case .fromRightToLeft, .coverFromRight:
+        case .fromRightToLeft, .coverFromRight, .parallaxFromRight:
             toVC.view.frame = rFrame
-        case .fromLeftToRight, .coverFromLeft:
+        case .fromLeftToRight, .coverFromLeft, .parallaxFromLeft:
             toVC.view.frame = lFrame
         }
 
         switch style {
-        case .coverFromRight, .coverFromLeft:
+        case .coverFromRight, .coverFromLeft, .parallaxFromLeft, .parallaxFromRight:
             transitionContext.containerView.addSubview(toVC.view)
         default:
             transitionContext.containerView.insertSubview(toVC.view, at: 0)
@@ -174,6 +183,12 @@ extension TabBarSlideTransitioning: UIViewControllerAnimatedTransitioning {
                 toVC.view.frame = targetFrame
             case .coverFromLeft, .coverFromRight:
                 toVC.view.frame = targetFrame
+            case .parallaxFromLeft:
+                fromVC.view.frame = targetFrame.offsetBy(dx: targetFrame.width / 4, dy: 0)
+                toVC.view.frame = targetFrame
+            case .parallaxFromRight:
+                fromVC.view.frame = targetFrame.offsetBy(dx: -targetFrame.width / 4, dy: 0)
+                toVC.view.frame = targetFrame
             }
         }
 
@@ -183,6 +198,12 @@ extension TabBarSlideTransitioning: UIViewControllerAnimatedTransitioning {
                 fromVC.view.removeFromSuperview()
             } else {
                 toVC.view.removeFromSuperview()
+            }
+            if self.style == .parallaxFromLeft || self.style == .parallaxFromRight {
+                fromVC.view.frame = outgoingFrame
+                if !didComplete {
+                    toVC.view.frame = incomingFrame
+                }
             }
             transitionContext.completeTransition(didComplete)
         }

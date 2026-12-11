@@ -6,6 +6,8 @@
 
 `TabBarController` доступен на iOS и tvOS. Свайпы от края экрана и расширения `UISwitch` доступны только на iOS.
 
+Чтобы включить переход с параллаксом между вкладками, используйте `TabBarController(tabBarDelegate: .parallaxTransition())`.
+
 При переходе с SwanKit импортируйте `SwanDevice` для `ImagePicker` и `SwanCore` для `Bundle.UIKit`. Для изменения размера изображения используйте `resized(_:scale:opaque:)`.
 
 ## Демо
