@@ -163,7 +163,6 @@ private extension UIView {
     @objc dynamic func removeFromSuperview_shadowLayout_swizzled() {
         if let sLayer = objc_getAssociatedObject(self, AssociatedKeys.shadowLayerRuntimeKey) as? CAShapeLayer {
             sLayer.removeFromSuperlayer()
-            objc_setAssociatedObject(self, AssociatedKeys.shadowLayerRuntimeKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         }
         self.removeFromSuperview_shadowLayout_swizzled()
     }
