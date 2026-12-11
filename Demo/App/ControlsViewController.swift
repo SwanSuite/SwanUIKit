@@ -2,6 +2,7 @@
 //  ControlsViewController.swift
 //  SwanUIKitDemo
 //
+//  Created by Stanislav Pletnev on 2026-07-19.
 //  Copyright © 2026 Anobisoft. Licensed under the MIT License.
 //
 
