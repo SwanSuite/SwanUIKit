@@ -1,0 +1,97 @@
+//
+//  SwanUIKitUITests.swift
+//  SwanUIKitDemo
+//
+//  Copyright © 2026 Anobisoft. Licensed under the MIT License.
+//
+
+import XCTest
+
+final class SwanUIKitUITests: XCTestCase {
+    @MainActor
+    func testPaddedFieldAcceptsTextEnteredByTappingInTheInset() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let padding = app.staticTexts["Padding Geometry"]
+        XCTAssertTrue(padding.waitForExistence(timeout: 5))
+        padding.tap()
+
+        let field = app.textFields["inset-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: 8, dy: field.frame.height / 2))
+            .tap()
+        field.typeText("swan")
+
+        XCTAssertEqual(field.value as? String, "swan")
+    }
+
+    @MainActor
+    func testScreenEdgeSwipesSwitchTabsAndStopAtTheEnds() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let features = app.tabBars.buttons["Features"]
+        let images = app.tabBars.buttons["Images"]
+        let controls = app.tabBars.buttons["Controls"]
+        XCTAssertTrue(features.waitForExistence(timeout: 5))
+
+        dragFromEdge(in: app, fromRight: false)
+        XCTAssertTrue(features.isSelected)
+        dragFromEdge(in: app, fromRight: true)
+        XCTAssertTrue(images.isSelected)
+        dragFromEdge(in: app, fromRight: true)
+        XCTAssertTrue(controls.isSelected)
+        dragFromEdge(in: app, fromRight: true)
+        XCTAssertTrue(controls.isSelected)
+        dragFromEdge(in: app, fromRight: false)
+        XCTAssertTrue(images.isSelected)
+        dragFromEdge(in: app, fromRight: false)
+        XCTAssertTrue(features.isSelected)
+    }
+
+    @MainActor
+    func testAlertConfirmationAndActionSheetReset() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let alerts = app.staticTexts["Alerts & Actions"]
+        XCTAssertTrue(alerts.waitForExistence(timeout: 5))
+        alerts.tap()
+        app.buttons["Present System Alert"].tap()
+        app.alerts["Confirm Action"].buttons["Confirm"].tap()
+        XCTAssertTrue(app.staticTexts["Confirmed"].exists)
+
+        app.buttons["Present Action Sheet"].tap()
+        app.sheets["Reset Preview"].buttons["Reset"].tap()
+        XCTAssertTrue(app.staticTexts["No action yet"].exists)
+    }
+
+    @MainActor
+    func testImagePreviewUpdatesWhenScalingAndBackgroundChange() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let images = app.tabBars.buttons["Images"]
+        XCTAssertTrue(images.waitForExistence(timeout: 5))
+        images.tap()
+
+        let preview = app.images["Processed image"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 5))
+        XCTAssertEqual(preview.value as? String, "Transparent background")
+
+        app.buttons["Stretch"].tap()
+        XCTAssertTrue(app.staticTexts["240 × 128 pt"].exists)
+
+        app.switches["Solid background"].tap()
+        XCTAssertEqual(preview.value as? String, "Solid background")
+    }
+
+    @MainActor
+    private func dragFromEdge(in app: XCUIApplication, fromRight: Bool) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: fromRight ? 0.99 : 0.01, dy: 0.55))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: fromRight ? 0.2 : 0.8, dy: 0.55))
+        start.press(forDuration: 0.01, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+    }
+}

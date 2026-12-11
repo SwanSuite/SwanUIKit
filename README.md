@@ -1,0 +1,15 @@
+# SwanUIKit
+
+UIKit extensions for iOS 16 and tvOS 16 or later. The package uses Swift 6 and depends on SwanCore.
+
+Add the `SwanUIKit` library product to your target and use `import SwanUIKit` to access fluent view configuration, Auto Layout helpers, appearance and inset extensions, image rendering, alerts, and container controllers. Open `SwanSuite.xcworkspace` and select the `SwanUIKit` scheme to build or test the local package.
+
+`TabBarController` is available on iOS and tvOS. Swipe gestures from the screen edges and the `UISwitch` helpers are available only on iOS.
+
+When migrating from SwanKit, import `SwanDevice` for `ImagePicker` and `SwanCore` for `Bundle.UIKit`. Use `resized(_:scale:opaque:)` to render an image at a new size.
+
+## Demo
+
+Open `Demo/SwanUIKitDemo.xcodeproj`, select `SwanUIKitDemo`, and run it on iOS 17 or later. **Features** contains the original SwanKit demos for padding, adaptive shadows, alerts, and action sheets. **Images** demonstrates image scaling, resizing, solid backgrounds, and color swatches from `UIImage.Pixel`. **Controls** lets you change appearance, toggle an activity indicator, and advance a progress bar. Swipe from either screen edge to switch tabs.
+
+Use Product → Test on an iPhone simulator to run the UI tests. They cover text entry, edge swipes, alert actions, and changing image scaling and background. To regenerate the project after editing its spec, run `xcodegen generate --spec SwanUIKit/Demo/project.yml` from the workspace root.
