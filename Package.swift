@@ -5,14 +5,14 @@ import PackageDescription
 let package = Package(
     name: "SwanUIKit",
     platforms: [
-        .iOS(.v16),
-        .tvOS(.v16)
+        .iOS(.v15),
+        .tvOS(.v15)
     ],
     products: [
         .library(name: "SwanUIKit", targets: ["SwanUIKit"])
     ],
     dependencies: [
-        .package(url: "https://github.com/SwanSuite/SwanCore", from: "1.1.0")
+        .package(url: "https://github.com/SwanSuite/SwanCore", from: "1.2.0")
     ],
     targets: [
         .target(

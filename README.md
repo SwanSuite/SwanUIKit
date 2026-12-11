@@ -1,6 +1,6 @@
 # SwanUIKit
 
-UIKit extensions for iOS 16 and tvOS 16 or later. The package uses Swift 6 and depends on SwanCore.
+UIKit extensions for iOS 15 and tvOS 15 or later. The package uses Swift 6 and depends on SwanCore.
 
 Add the `SwanUIKit` library product to your target and use `import SwanUIKit` to access fluent view configuration, Auto Layout helpers, appearance and inset extensions, image rendering, alerts, and container controllers. Open `SwanSuite.xcworkspace` and select the `SwanUIKit` scheme to build or test the local package.
 
@@ -10,6 +10,18 @@ Use `TabBarController(tabBarDelegate: .parallaxTransition())` to opt in to a par
 Use `.slideFadeTransition()` for a short slide with a crossfade.
 
 When migrating from SwanKit, import `SwanDevice` for `ImagePicker` and `SwanCore` for `Bundle.UIKit`. Use `resized(_:scale:opaque:)` to render an image at a new size.
+
+## Installation
+
+Add the package dependency and select the `SwanUIKit` library product for your target.
+
+```swift
+.package(url: "https://github.com/SwanSuite/SwanUIKit", from: "1.0.0")
+```
+
+## Documentation
+
+The feature guide includes examples for view configuration, appearance, insets, shadows, image processing, alerts, window scenes, and tab transitions. [English guide](Documentation/en/Guide.md) · [Русская версия](Documentation/ru/Guide.md)
 
 ## Demo
 
