@@ -9,6 +9,18 @@ import XCTest
 
 final class SwanUIKitUITests: XCTestCase {
     @MainActor
+    func testRootContainerSizesAnEmbeddedViewToTheWindow() {
+        let app = XCUIApplication()
+        app.launchArguments.append("--test-root-container-layout")
+        app.launch()
+
+        let window = app.windows.firstMatch
+        let content = window.descendants(matching: .any)["root-container-content"]
+        XCTAssertTrue(content.waitForExistence(timeout: 5))
+        XCTAssertEqual(content.frame, window.frame)
+    }
+
+    @MainActor
     func testPaddedFieldAcceptsTextEnteredByTappingInTheInset() {
         let app = XCUIApplication()
         app.launch()

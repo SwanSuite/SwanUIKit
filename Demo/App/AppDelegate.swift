@@ -27,6 +27,19 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene else { return }
 
+        if ProcessInfo.processInfo.arguments.contains("--test-root-container-layout") {
+            let child = UIViewController()
+            let content = UIView(frame: CGRect(x: 0, y: 0, width: 120, height: 160))
+            content.backgroundColor = .systemBackground
+            content.isAccessibilityElement = true
+            content.accessibilityIdentifier = "root-container-content"
+            content.accessibilityLabel = "Root container content"
+            child.view = content
+            window = RootContainer(embedded: child)
+                .makeKeyAndVisibleWindow(windowScene: scene, session: session)
+            return
+        }
+
         UITextField.appearance { $0.textRectInsets(.init(top: 4, left: 16, bottom: 4, right: 16)) }
         StatusConsoleLabel.appearance {
             $0.numberOfLines(0)

@@ -141,6 +141,7 @@ public final class RootContainer: UIViewController {
     public override func viewDidLoad() {
         super.viewDidLoad()
         guard let embedded, embedded.view.superview == nil else { return }
+        sizeEmbeddedView(embedded.view, in: view)
         view.addSubview(embedded.view)
         embedded.didMove(toParent: self)
     }
@@ -179,6 +180,7 @@ private extension RootContainer {
         embedded = vc
         addChild(vc)
         if let view = viewIfLoaded {
+            sizeEmbeddedView(vc.view, in: view)
             view.addSubview(vc.view)
             vc.didMove(toParent: self)
         }
@@ -201,6 +203,7 @@ private extension RootContainer {
             embedded.dismiss(animated: true, completion: nil)
         }
 
+        sizeEmbeddedView(newRoot.view, in: view)
         UIView.transition(
             from: embedded.view,
             to: newRoot.view,
@@ -211,6 +214,11 @@ private extension RootContainer {
 
         embedded.remove()
         embed(newRoot)
+    }
+
+    func sizeEmbeddedView(_ childView: UIView, in containerView: UIView) {
+        childView.frame = containerView.bounds
+        childView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
     }
 }
 
