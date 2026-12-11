@@ -34,6 +34,10 @@ public extension UIView {
         /// The linear position displacement vector.
         public let offset: CGSize
 
+        /// The number of points by which the shadow contour expands before blurring.
+        /// Negative and non-finite inputs are treated as zero.
+        public let spread: CGFloat
+
         /// Instantiates a crisp, responsive shadow design profile blueprint.
         ///
         /// - Parameters:
@@ -42,18 +46,21 @@ public extension UIView {
         ///            Defaults to matching `.label` (black in light mode, white in dark mode).
         ///   - opacity: The layer alpha opacity level context. Defaults to `0.25`.
         ///   - offset: The linear position displacement vector. Defaults to `.zero`.
+        ///   - spread: A nonnegative expansion in points. Defaults to `.zero`.
         public init(
             radius: Float = 10,
             color: @escaping DynamicColorProvider = {
                 $0.userInterfaceStyle == .dark ? .label : .black
             },
             opacity: Float = 0.25,
-            offset: CGSize = .zero
+            offset: CGSize = .zero,
+            spread: CGFloat = .zero
         ) {
             self.radius = radius
             self.colorProvider = color
             self.opacity = opacity
             self.offset = offset
+            self.spread = spread.isFinite ? max(0, spread) : 0
         }
     }
 
@@ -71,15 +78,17 @@ public extension UIView {
     ///   - color: A dynamic color provider closure that adapts to trait changes.
     ///   - opacity: The layer alpha opacity level context. Defaults to 0.25.
     ///   - offset: The linear position displacement vector. Defaults to `.zero`.
+    ///   - spread: A nonnegative expansion in points. Defaults to `.zero`.
     /// - Returns: The receiver instance self reference to enable comfortable method chaining loops.
     @discardableResult
     func shadow(
         radius: Float = 10,
         color: @escaping DynamicColorProvider = { $0.userInterfaceStyle == .dark ? .label : .black },
         opacity: Float = 0.25,
-        offset: CGSize = .zero
+        offset: CGSize = .zero,
+        spread: CGFloat = .zero
     ) -> Self {
-        shadow(Shadow(radius: radius, color: color, opacity: opacity, offset: offset))
+        shadow(Shadow(radius: radius, color: color, opacity: opacity, offset: offset, spread: spread))
     }
 
     /// Configures and applies a pre-defined dynamic ``Shadow`` model structure profile onto the receiver view framework.
@@ -98,20 +107,19 @@ public extension UIView {
         Self.layoutSubviews_shadowLayout_swizzling
         Self.removeFromSuperview_shadowLayout_swizzling
 
-        let key = AssociatedKeys.shadowTraitRegistrationKey
-        if let registration = objc_getAssociatedObject(self, key) as? UITraitChangeRegistration {
+        let state = getShadowState()
+        if let registration = state.registration {
             unregisterForTraitChanges(registration)
         }
 
-        applyShadow(resolving: provider)
-        let registration = registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: Self, _) in
-            view.applyShadow(resolving: provider)
+        applyShadow(resolving: provider, to: state)
+        state.registration = registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: Self, _) in
+            view.applyShadow(resolving: provider, to: view.getShadowState())
         }
-        objc_setAssociatedObject(self, key, registration, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         return self
     }
 
-    var shadowLayer: CAShapeLayer { getShadowLayer() }
+    var shadowLayer: CAShapeLayer { getShadowState().layer }
 }
 
 // MARK: - Private Twin CoreAnimation Interceptor Extension
@@ -119,28 +127,46 @@ public extension UIView {
 @available(iOS 17.0, tvOS 17.0, *)
 private extension UIView {
     struct AssociatedKeys {
-        nonisolated(unsafe) static let shadowLayerRuntimeKey = malloc(1)!
-        nonisolated(unsafe) static let shadowTraitRegistrationKey = malloc(1)!
+        nonisolated(unsafe) static let shadowState = malloc(1)!
     }
 
-    func applyShadow(resolving provider: @MainActor (UITraitCollection) -> Shadow) {
+    @MainActor
+    final class ShadowState {
+        let layer = CAShapeLayer()
+        var spread: CGFloat = 0
+        var registration: UITraitChangeRegistration?
+    }
+
+    func applyShadow(resolving provider: @MainActor (UITraitCollection) -> Shadow, to state: ShadowState) {
         let traits = traitCollection
         let configuration = provider(traits)
-        let layer = shadowLayer
+        let layer = state.layer
         layer.shadowRadius = CGFloat(configuration.radius)
         layer.shadowOpacity = configuration.opacity
         layer.shadowOffset = configuration.offset
         layer.masksToBounds = false
         layer.shadowColor = configuration.colorProvider(traits).resolvedColor(with: traits).cgColor
+        state.spread = configuration.spread
+        updateShadowPath(state)
     }
 
-    func getShadowLayer() -> CAShapeLayer {
-        if let sLayer = objc_getAssociatedObject(self, AssociatedKeys.shadowLayerRuntimeKey) as? CAShapeLayer {
-            return sLayer
-        }
-        let sLayer = CAShapeLayer()
-        objc_setAssociatedObject(self, AssociatedKeys.shadowLayerRuntimeKey, sLayer, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-        return sLayer
+    func updateShadowPath(_ state: ShadowState) {
+        let spread = state.spread
+        let rect = bounds.insetBy(dx: -spread, dy: -spread)
+        let cornerRadius = layer.cornerRadius + spread
+        state.layer.shadowPath = UIBezierPath(roundedRect: rect, cornerRadius: cornerRadius).cgPath
+    }
+
+    func getShadowState() -> ShadowState {
+        if let shadowState { return shadowState }
+
+        let state = ShadowState()
+        objc_setAssociatedObject(self, AssociatedKeys.shadowState, state, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        return state
+    }
+
+    var shadowState: ShadowState? {
+        objc_getAssociatedObject(self, AssociatedKeys.shadowState) as? ShadowState
     }
 
     static let layoutSubviews_shadowLayout_swizzling: Void = {
@@ -160,21 +186,17 @@ private extension UIView {
     @objc dynamic func layoutSubviews_shadowLayout_swizzled() {
         self.layoutSubviews_shadowLayout_swizzled()
 
-        if let sLayer = objc_getAssociatedObject(self, AssociatedKeys.shadowLayerRuntimeKey) as? CAShapeLayer {
-            if sLayer.superlayer == nil {
-                layer.superlayer?.insertSublayer(sLayer, below: layer)
+        if let state = shadowState {
+            if state.layer.superlayer == nil {
+                layer.superlayer?.insertSublayer(state.layer, below: layer)
             }
-            sLayer.frame = frame
-            let cornerRadius = layer.cornerRadius
-            let path = UIBezierPath(roundedRect: bounds, cornerRadius: cornerRadius)
-            sLayer.shadowPath = path.cgPath
+            state.layer.frame = frame
+            updateShadowPath(state)
         }
     }
 
     @objc dynamic func removeFromSuperview_shadowLayout_swizzled() {
-        if let sLayer = objc_getAssociatedObject(self, AssociatedKeys.shadowLayerRuntimeKey) as? CAShapeLayer {
-            sLayer.removeFromSuperlayer()
-        }
+        shadowState?.layer.removeFromSuperlayer()
         self.removeFromSuperview_shadowLayout_swizzled()
     }
 }

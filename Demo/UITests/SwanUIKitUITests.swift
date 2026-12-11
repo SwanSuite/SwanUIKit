@@ -114,6 +114,75 @@ final class SwanUIKitUITests: XCTestCase {
     }
 
     @MainActor
+    func testShadowSpreadSliderUpdatesItsValueLabel() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let shadows = app.staticTexts["Adaptive Shadows"]
+        XCTAssertTrue(shadows.waitForExistence(timeout: 5))
+        shadows.tap()
+
+        let appearance = app.segmentedControls["Shadow appearance"]
+        appearance.buttons["Dark"].tap()
+        let slider = app.sliders["Shadow spread"]
+        let value = app.staticTexts["Spread value"]
+        XCTAssertEqual(value.label, "7 pt")
+
+        slider.adjust(toNormalizedSliderPosition: 1)
+        XCTAssertEqual(value.label, "12 pt")
+        XCTAssertEqual(slider.value as? String, "12 pt")
+
+        appearance.buttons["Light"].tap()
+        XCTAssertEqual(value.label, "0 pt")
+        slider.adjust(toNormalizedSliderPosition: 0.5)
+        XCTAssertEqual(value.label, "6 pt")
+
+        appearance.buttons["Dark"].tap()
+        XCTAssertEqual(value.label, "12 pt")
+        appearance.buttons["Light"].tap()
+        XCTAssertEqual(value.label, "6 pt")
+    }
+
+    @MainActor
+    func testShadowSlidersKeepSeparateOverridesForEachTheme() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let shadows = app.staticTexts["Adaptive Shadows"]
+        XCTAssertTrue(shadows.waitForExistence(timeout: 5))
+        shadows.tap()
+
+        let appearance = app.segmentedControls["Shadow appearance"]
+        appearance.buttons["Dark"].tap()
+
+        let radius = app.sliders["Blur radius"]
+        let offset = app.sliders["Vertical offset"]
+        let opacity = app.sliders["Opacity"]
+        XCTAssertEqual(radius.value as? String, "5 pt")
+        XCTAssertEqual(offset.value as? String, "0 pt")
+        XCTAssertEqual(opacity.value as? String, "25%")
+
+        radius.adjust(toNormalizedSliderPosition: 1)
+        offset.adjust(toNormalizedSliderPosition: 0)
+        opacity.adjust(toNormalizedSliderPosition: 1)
+
+        appearance.buttons["Light"].tap()
+        XCTAssertEqual(radius.value as? String, "8 pt")
+        XCTAssertEqual(offset.value as? String, "4 pt")
+        XCTAssertEqual(opacity.value as? String, "50%")
+        XCTAssertEqual(app.sliders["Shadow spread"].value as? String, "0 pt")
+
+        appearance.buttons["Dark"].tap()
+        XCTAssertEqual(radius.value as? String, "30 pt")
+        XCTAssertEqual(offset.value as? String, "-16 pt")
+        XCTAssertEqual(opacity.value as? String, "100%")
+        XCTAssertEqual(app.staticTexts["Blur radius value"].label, "30 pt")
+        XCTAssertEqual(app.staticTexts["Vertical offset value"].label, "-16 pt")
+        XCTAssertEqual(app.staticTexts["Opacity value"].label, "100%")
+        XCTAssertEqual(app.sliders["Shadow spread"].value as? String, "7 pt")
+    }
+
+    @MainActor
     func testAlertConfirmationAndActionSheetReset() {
         let app = XCUIApplication()
         app.launch()
