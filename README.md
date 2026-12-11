@@ -1,6 +1,31 @@
 # SwanUIKit
 
-UIKit extensions for iOS 15 and tvOS 15 or later. The package uses Swift 6 and depends on SwanCore.
+[![Swift 6](https://img.shields.io/badge/Swift-6-F49124.svg)](https://www.swift.org/)
+[![Swift Package Manager](https://img.shields.io/badge/Swift_Package_Manager-compatible-52B1F4.svg)](https://www.swift.org/documentation/package-manager/)
+[![Platforms](https://img.shields.io/badge/platforms-iOS_%7C_tvOS-52B1F4.svg)](#requirements)
+![Repository Size](https://img.shields.io/github/repo-size/SwanSuite/SwanUIKit?color=lightgray)
+[![GitHub release](https://img.shields.io/github/v/release/SwanSuite/SwanUIKit?color=52B1F4)](https://github.com/SwanSuite/SwanUIKit/releases)
+
+[![Русский](https://img.shields.io/badge/Language-%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-52B1F4.svg)](README.ru.md)
+
+## Requirements
+
+Swift 6.0 or later. The package depends on SwanCore.
+
+| Platform | Minimum version |
+| --- | ---: |
+| iOS | 15 |
+| tvOS | 15 |
+
+## Installation
+
+Add the package dependency and select the `SwanUIKit` library product for your target.
+
+```swift
+.package(url: "https://github.com/SwanSuite/SwanUIKit", from: "1.0.0")
+```
+
+## Features
 
 Add the `SwanUIKit` library product to your target and use `import SwanUIKit` to access fluent view configuration, Auto Layout helpers, appearance and inset extensions, image rendering, alerts, and container controllers. Open `SwanSuite.xcworkspace` and select the `SwanUIKit` scheme to build or test the local package.
 
@@ -10,14 +35,6 @@ Use `TabBarController(tabBarDelegate: .parallaxTransition())` to opt in to a par
 Use `.slideFadeTransition()` for a short slide with a crossfade.
 
 When migrating from SwanKit, import `SwanDevice` for `ImagePicker` and `SwanCore` for `Bundle.UIKit`. Use `resized(_:scale:opaque:)` to render an image at a new size.
-
-## Installation
-
-Add the package dependency and select the `SwanUIKit` library product for your target.
-
-```swift
-.package(url: "https://github.com/SwanSuite/SwanUIKit", from: "1.0.0")
-```
 
 ## Documentation
 

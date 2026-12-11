@@ -1,6 +1,31 @@
 # SwanUIKit
 
-Расширения UIKit для iOS 15 и tvOS 15 и новее. Пакет использует Swift 6 и зависит от SwanCore.
+[![Swift 6](https://img.shields.io/badge/Swift-6-F49124.svg)](https://www.swift.org/)
+[![Swift Package Manager](https://img.shields.io/badge/Swift_Package_Manager-compatible-52B1F4.svg)](https://www.swift.org/documentation/package-manager/)
+[![Platforms](https://img.shields.io/badge/platforms-iOS_%7C_tvOS-52B1F4.svg)](#требования)
+![Repository Size](https://img.shields.io/github/repo-size/SwanSuite/SwanUIKit?color=lightgray)
+[![GitHub release](https://img.shields.io/github/v/release/SwanSuite/SwanUIKit?color=52B1F4)](https://github.com/SwanSuite/SwanUIKit/releases)
+
+[![English](https://img.shields.io/badge/Language-English-EBAC73.svg)](README.md)
+
+## Требования
+
+Swift 6.0 или новее. Пакет зависит от SwanCore.
+
+| Платформа | Минимальная версия |
+| --- | ---: |
+| iOS | 15 |
+| tvOS | 15 |
+
+## Установка
+
+Добавьте зависимость и подключите библиотечный продукт `SwanUIKit` к таргету.
+
+```swift
+.package(url: "https://github.com/SwanSuite/SwanUIKit", from: "1.0.0")
+```
+
+## Возможности
 
 Добавьте библиотеку `SwanUIKit` к своему таргету и подключите `import SwanUIKit`. Пакет предоставляет цепочки настройки представлений, вспомогательные методы Auto Layout, расширения для оформления и отступов, обработку изображений, алерты и контейнерные контроллеры. Для локальной сборки и тестов откройте `SwanSuite.xcworkspace` и выберите схему `SwanUIKit`.
 
@@ -10,14 +35,6 @@
 Для короткого сдвига с плавной сменой прозрачности передайте `.slideFadeTransition()`.
 
 При переходе с SwanKit импортируйте `SwanDevice` для `ImagePicker` и `SwanCore` для `Bundle.UIKit`. Для изменения размера изображения используйте `resized(_:scale:opaque:)`.
-
-## Установка
-
-Добавьте зависимость и подключите библиотечный продукт `SwanUIKit` к таргету.
-
-```swift
-.package(url: "https://github.com/SwanSuite/SwanUIKit", from: "1.0.0")
-```
 
 ## Документация
 
