@@ -17,7 +17,13 @@ let package = Package(
     targets: [
         .target(
             name: "SwanUIKit",
-            dependencies: ["SwanCore"],
+            dependencies: [
+                .product(
+                    name: "SwanCore",
+                    package: "SwanCore",
+                    condition: .when(platforms: [.iOS, .tvOS])
+                )
+            ],
             path: "Sources"
         ),
         .testTarget(
