@@ -67,9 +67,9 @@ public extension UIView {
     }
 
     /// Determines whether subviews are confined to the bounds of the view and returns self to enable method chaining.
+    /// Also supports configuration through `UIAppearance`.
     @discardableResult
     func clipsToBounds(_ clips: Bool) -> Self {
-        self.clipsToBounds = clips
         self._clipsToBounds = clips
         return self
     }
