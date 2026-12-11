@@ -33,6 +33,11 @@ public extension TabBarDelegate {
     static func parallaxTransition() -> TabBarDelegate {
         TabBarTransitionControllerDelegate(slide: .init(.parallaxFromLeft), .init(.parallaxFromRight))
     }
+
+    /// Crossfades between tabs as the incoming view moves 24 points and the outgoing view moves 12 points.
+    static func slideFadeTransition() -> TabBarDelegate {
+        TabBarTransitionControllerDelegate(slide: .init(.slideFadeFromLeft), .init(.slideFadeFromRight))
+    }
 }
 
 @MainActor
@@ -107,9 +112,13 @@ public class TabBarSlideTransitioning: NSObject {
         case coverFromRight
         case parallaxFromLeft
         case parallaxFromRight
+        case slideFadeFromLeft
+        case slideFadeFromRight
     }
 
     private let style: Style
+    private static let slideFadeIncomingDistance: CGFloat = 24
+    private static let slideFadeOutgoingDistance: CGFloat = 12
 
     /// The geometric baseline time duration of the view layout keyframe interpolation sequence. Defaults to 0.35s.
     public var duration: TimeInterval
@@ -147,6 +156,8 @@ extension TabBarSlideTransitioning: UIViewControllerAnimatedTransitioning {
 
         let outgoingFrame = fromVC.view.frame
         let incomingFrame = toVC.view.frame
+        let outgoingAlpha = fromVC.view.alpha
+        let incomingAlpha = toVC.view.alpha
         let targetFrame = transitionContext.initialFrame(for: fromVC)
         var lFrame = targetFrame
         lFrame.origin.x -= targetFrame.width
@@ -160,10 +171,16 @@ extension TabBarSlideTransitioning: UIViewControllerAnimatedTransitioning {
             toVC.view.frame = rFrame
         case .fromLeftToRight, .coverFromLeft, .parallaxFromLeft:
             toVC.view.frame = lFrame
+        case .slideFadeFromLeft, .slideFadeFromRight:
+            let distance = Self.slideFadeIncomingDistance
+            let offset = style == .slideFadeFromLeft ? -distance : distance
+            toVC.view.frame = targetFrame.offsetBy(dx: offset, dy: 0)
+            toVC.view.alpha = 0
         }
 
         switch style {
-        case .coverFromRight, .coverFromLeft, .parallaxFromLeft, .parallaxFromRight:
+        case .coverFromRight, .coverFromLeft, .parallaxFromLeft, .parallaxFromRight,
+             .slideFadeFromLeft, .slideFadeFromRight:
             transitionContext.containerView.addSubview(toVC.view)
         default:
             transitionContext.containerView.insertSubview(toVC.view, at: 0)
@@ -189,6 +206,13 @@ extension TabBarSlideTransitioning: UIViewControllerAnimatedTransitioning {
             case .parallaxFromRight:
                 fromVC.view.frame = targetFrame.offsetBy(dx: -targetFrame.width / 4, dy: 0)
                 toVC.view.frame = targetFrame
+            case .slideFadeFromLeft, .slideFadeFromRight:
+                let distance = Self.slideFadeOutgoingDistance
+                let offset = self.style == .slideFadeFromLeft ? distance : -distance
+                fromVC.view.frame = targetFrame.offsetBy(dx: offset, dy: 0)
+                toVC.view.frame = targetFrame
+                fromVC.view.alpha = 0
+                toVC.view.alpha = incomingAlpha
             }
         }
 
@@ -199,11 +223,18 @@ extension TabBarSlideTransitioning: UIViewControllerAnimatedTransitioning {
             } else {
                 toVC.view.removeFromSuperview()
             }
-            if self.style == .parallaxFromLeft || self.style == .parallaxFromRight {
+            switch self.style {
+            case .slideFadeFromLeft, .slideFadeFromRight:
+                fromVC.view.alpha = outgoingAlpha
+                toVC.view.alpha = incomingAlpha
+                fallthrough
+            case .parallaxFromLeft, .parallaxFromRight:
                 fromVC.view.frame = outgoingFrame
                 if !didComplete {
                     toVC.view.frame = incomingFrame
                 }
+            default:
+                break
             }
             transitionContext.completeTransition(didComplete)
         }

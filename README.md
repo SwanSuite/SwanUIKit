@@ -7,6 +7,7 @@ Add the `SwanUIKit` library product to your target and use `import SwanUIKit` to
 `TabBarController` is available on iOS and tvOS. Swipe gestures from the screen edges and the `UISwitch` helpers are available only on iOS.
 
 Use `TabBarController(tabBarDelegate: .parallaxTransition())` to opt in to a parallax transition between tabs.
+Use `.slideFadeTransition()` for a short slide with a crossfade.
 
 When migrating from SwanKit, import `SwanDevice` for `ImagePicker` and `SwanCore` for `Bundle.UIKit`. Use `resized(_:scale:opaque:)` to render an image at a new size.
 

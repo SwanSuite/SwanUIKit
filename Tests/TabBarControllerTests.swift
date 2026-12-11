@@ -26,14 +26,25 @@ struct TabBarControllerTests {
 
     @Test(arguments: [true, false])
     func parallaxRestoresViewFramesAfterCompletion(cancelled: Bool) async throws {
+        try await checkTransition(.parallaxTransition(), cancelled: cancelled)
+    }
+
+    @Test(arguments: [true, false])
+    func slideFadeRestoresViewFramesAndOpacityAfterCompletion(cancelled: Bool) async throws {
+        try await checkTransition(.slideFadeTransition(), cancelled: cancelled)
+    }
+
+    private func checkTransition(_ delegate: TabBarDelegate, cancelled: Bool) async throws {
         let context = TabTransitionContext(cancelled: cancelled)
         let controller = UITabBarController()
         controller.viewControllers = [context.outgoing, context.incoming]
 
         let outgoingFrame = context.outgoing.view.frame
         let incomingFrame = context.incoming.view.frame
+        context.outgoing.view.alpha = 0.75
+        context.incoming.view.alpha = 0.5
         let animator = try #require(
-            TabBarDelegate.parallaxTransition().tabBarController(
+            delegate.tabBarController(
                 controller, animationControllerForTransitionFrom: context.outgoing, to: context.incoming
             )
         )
@@ -47,6 +58,8 @@ struct TabBarControllerTests {
         #expect((context.outgoing.view.superview != nil) == cancelled)
         #expect((context.incoming.view.superview != nil) == !cancelled)
         #expect(context.incoming.view.frame == (cancelled ? incomingFrame : outgoingFrame))
+        #expect(context.outgoing.view.alpha == 0.75)
+        #expect(context.incoming.view.alpha == 0.5)
     }
 }
 
